@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KYY GROUP | Premium Asset Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap');
+        
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-color: #000000; 
+            background-image: 
+                linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            color: #ffffff; 
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+        
+        :root {
+            --brand-light: #5bc0eb;
+            --brand-dark: #3b82f6; 
+            --surface-base: #050505;
+            --surface-card: #0a0a0a;
+            --border-subtle: rgba(255, 255, 255, 0.08);
+        }
+
+        .text-brand { color: var(--brand-light); }
+        .bg-brand { background: linear-gradient(135deg, var(--brand-light), var(--brand-dark)); }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #ffffff 0%, var(--brand-light) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .gradient-brand-text {
+            background: linear-gradient(135deg, var(--brand-light) 0%, var(--brand-dark) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .glass-panel {
+            background: var(--surface-card);
+            border: 1px solid var(--border-subtle);
+            box-shadow: 0 10px 30px -10px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.05);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+
+        .glass-panel-hover:hover {
+            border-color: rgba(91, 192, 235, 0.3);
+            box-shadow: 0 10px 40px -10px rgba(91, 192, 235, 0.15), inset 0 1px 0 rgba(255,255,255,0.1);
+            transform: translateY(-2px);
+        }
+
+        .status-badge { padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.6rem; font-weight: 900; letter-spacing: 0.05em; text-transform: uppercase; border: 1px solid transparent; }
+        .status-ada { color: #4ade80; border-color: rgba(74, 222, 128, 0.3); background: rgba(74, 222, 128, 0.1); box-shadow: 0 0 10px rgba(74, 222, 128, 0.1); }
+        .status-kosong { color: #9ca3af; border-color: rgba(156, 163, 175, 0.3); background: rgba(156, 163, 175, 0.1); }
+        .status-sengketa { color: #f87171; border-color: rgba(248, 113, 113, 0.3); background: rgba(248, 113, 113, 0.1); box-shadow: 0 0 10px rgba(248, 113, 113, 0.1); }
+        .status-pending { color: #fbbf24; border-color: rgba(251, 191, 36, 0.3); background: rgba(251, 191, 36, 0.1); box-shadow: 0 0 10px rgba(251, 191, 36, 0.1); }
+        
+        .pulse-live { animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { opacity: 1; text-shadow: 0 0 10px #ef4444; } 50% { opacity: 0.4; text-shadow: none; } 100% { opacity: 1; text-shadow: 0 0 10px #ef4444; } }
+
+        .pulse-dot {
+            box-shadow: 0 0 0 0 rgba(91, 192, 235, 0.7);
+            animation: pulse-ring 2s infinite;
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(91, 192, 235, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(91, 192, 235, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(91, 192, 235, 0); }
+        }
+
+        .number-transition { transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+        
+        .flash-up { color: #4ade80 !important; text-shadow: 0 0 25px rgba(74, 222, 128, 0.3); }
+        .flash-down { color: #f87171 !important; text-shadow: 0 0 25px rgba(248, 113, 113, 0.3); }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #333333; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--brand-light); }
+
+        .table-row-hover { transition: all 0.2s ease; border-left: 2px solid transparent; }
+        .table-row-hover:hover { background-color: rgba(255,255,255,0.03); border-left: 2px solid var(--brand-light); }
+    </style>
+</head>
+<body class="antialiased selection:bg-[#5bc0eb] selection:text-black">
+
+    <div id="public-view" class="min-h-screen flex flex-col relative">
+        <nav id="main-nav" class="border-b border-white/5 bg-black/50 backdrop-blur-2xl sticky top-0 z-40">
+            <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+                <div class="flex items-center space-x-4">
+                    <img src="https://i.postimg.cc/G28q6pvH/logo-news-kyy.jpg" alt="KYY Logo" class="h-10 w-10 object-cover rounded-lg border border-white/10 shadow-lg">
+                    <span class="text-xl font-black tracking-[0.2em] text-white">KYY<span class="text-brand">GROUP</span></span>
+                </div>
+                <button onclick="showLogin()" class="px-6 py-2.5 bg-brand text-black font-black text-xs uppercase tracking-[0.15em] rounded-lg hover:shadow-[0_0_20px_rgba(91,192,235,0.4)] transition-all transform hover:-translate-y-0.5">
+                    <i class="fas fa-fingerprint mr-2"></i> Access Portal
+                </button>
+            </div>
+        </nav>
+
+        <main id="hero-section" class="flex-grow container mx-auto px-6 py-20 flex flex-col justify-center items-center text-center relative z-10">
+            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[#5bc0eb]/10 rounded-full blur-[150px] pointer-events-none"></div>
+            <div class="absolute top-0 right-0 w-[400px] h-[400px] bg-[#3b82f6]/10 rounded-full blur-[120px] pointer-events-none"></div>
+
+            <div class="inline-flex items-center space-x-3 border border-white/10 bg-black/50 backdrop-blur-md px-5 py-2 rounded-full mb-10 shadow-xl">
+                <span class="w-2.5 h-2.5 rounded-full bg-brand pulse-dot" id="live-indicator"></span>
+                <span class="text-[10px] font-bold text-gray-300 uppercase tracking-[0.2em]" id="live-status-text">Memuat Database Internal...</span>
+            </div>
+            
+            <h1 class="text-5xl md:text-7xl font-black mb-12 leading-tight tracking-tight">
+                Membangun Nilai Melalui <br><span class="gradient-text">Inovasi Aset.</span>
+            </h1>
+            
+            <div class="glass-panel p-8 md:p-14 rounded-3xl max-w-4xl text-left relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-2 h-full bg-gradient-to-b from-[#5bc0eb] to-[#3b82f6]"></div>
+                <i class="fas fa-quote-left absolute right-10 top-10 text-6xl text-white/5"></i>
+                
+                <div class="text-gray-400 leading-relaxed text-sm md:text-base space-y-5 relative z-10 font-medium">
+                    <p><strong class="text-white">KYY Group</strong> adalah sebuah perusahaan holding yang berfokus pada pengelolaan aset, investasi, serta pengembangan berbagai lini bisnis yang bertujuan untuk menciptakan nilai jangka panjang. Perusahaan ini dibangun dengan konsep integrasi, di mana berbagai jenis aset dan usaha dikelola dalam satu sistem yang terstruktur, profesional, dan berorientasi pada pertumbuhan berkelanjutan.
+KYY Group menjalankan kegiatan utamanya di bidang asset management, khususnya dalam pengelolaan properti seperti ruko, rumah kontrakan, kantor, dan lahan strategis. Aset-aset tersebut tidak hanya dimiliki, tetapi juga dioptimalkan agar menghasilkan arus kas yang stabil serta mengalami peningkatan nilai dari waktu ke waktu. Pendekatan yang digunakan bukan sekadar kepemilikan pasif, melainkan pengelolaan aktif yang mempertimbangkan lokasi, potensi pasar, serta strategi pemanfaatan terbaik.
+Selain itu, KYY Group juga mengembangkan sektor investasi melalui divisi khusus yang menangani pengelolaan modal dan diversifikasi portofolio. Fokusnya adalah menjaga keseimbangan antara risiko dan keuntungan, sekaligus membuka peluang pertumbuhan dari berbagai instrumen dan sektor bisnis. Hal ini membuat perusahaan tidak bergantung pada satu sumber pendapatan saja, sehingga lebih stabil dalam menghadapi perubahan ekonomi.
+</p>
+                    <p>Di sisi lain, KYY Group turut memperluas aktivitasnya ke bidang agribisnis, perdagangan, serta bisnis digital dan kreatif. Langkah ini dilakukan sebagai bagian dari strategi ekspansi dan adaptasi terhadap perkembangan zaman, di mana peluang tidak hanya datang dari aset fisik, tetapi juga dari sektor yang berbasis teknologi dan inovasi.
+Sebagai perusahaan yang terus berkembang, KYY Group mengedepankan manajemen yang efisien, transparan, dan berbasis sistem. Setiap keputusan bisnis dirancang dengan perhitungan matang untuk memastikan keberlanjutan serta peningkatan nilai perusahaan dalam jangka panjang. Tidak hanya berorientasi pada keuntungan, perusahaan ini juga memiliki komitmen untuk memberikan dampak positif melalui kegiatan sosial dan kontribusi terhadap masyarakat.
+Secara keseluruhan, KYY Group merupakan representasi dari perusahaan modern yang menggabungkan kekuatan aset, strategi investasi, dan inovasi bisnis dalam satu ekosistem yang solid, dengan tujuan menjadi entitas yang kuat, stabil, dan terus bertumbuh di masa depan.</p>
+                </div>
+                
+                <div class="mt-12 pt-10 border-t border-white/10 relative z-10 text-left w-full">
+                    <div class="flex items-center space-x-3 mb-6">
+                        <span class="bg-green-500/20 text-green-400 border border-green-500/50 px-2.5 py-1 rounded-md text-[9px] font-black uppercase tracking-widest flex items-center">
+                            <span class="w-1.5 h-1.5 bg-green-400 rounded-full mr-2 pulse-live"></span> REAL-TIME LIVE SYNC
+                        </span>
+                        <p class="text-[10px] text-gray-400 font-bold uppercase tracking-[0.2em]">Global Valuation Center</p>
+                    </div>
+
+                    <div class="glass-panel p-8 md:p-10 rounded-[2rem] mb-6 relative overflow-hidden group border-t border-brand/50 shadow-[0_0_50px_rgba(91,192,235,0.05)] bg-gradient-to-b from-[#111] to-[#050505]">
+                        <div class="absolute top-0 right-0 w-64 h-64 bg-brand/5 rounded-full blur-[100px] pointer-events-none"></div>
+                        <div class="text-center relative z-10">
+                            <p class="text-[10px] md:text-xs font-bold text-gray-400 uppercase tracking-[0.3em] mb-4 flex items-center justify-center gap-3">
+                                <i class="fas fa-globe text-brand"></i> Valuasi Perusahaan Keseluruhan <span class="text-gray-600">•</span> IDR (Rp)
+                            </p>
+                            <h3 id="pub-v-valuation" class="text-4xl md:text-6xl font-black text-white mb-4 font-mono tracking-tighter number-transition">Memuat data...</h3>
+                            <div class="inline-flex items-center justify-center px-4 py-1.5 bg-black/50 border border-white/5 rounded-full">
+                                <p id="pub-v-valChange" class="text-xs md:text-sm font-bold text-gray-500 font-mono tracking-wider">--</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="glass-panel p-6 rounded-3xl group hover:border-brand/30 transition-colors">
+                            <p class="text-[9px] font-black text-gray-500 uppercase tracking-widest mb-3 flex items-center justify-between">
+                                Pendapatan Tahunan <i class="fas fa-chart-bar text-[#333] group-hover:text-brand transition-colors"></i>
+                            </p>
+                            <h3 id="pub-v-revAnnual" class="text-xl font-black text-white mb-2 font-mono tracking-tight number-transition">Memuat...</h3>
+                            <p id="pub-v-revAnnChange" class="text-[10px] font-bold text-gray-500 font-mono">--</p>
+                        </div>
+                        <div class="glass-panel p-6 rounded-3xl group hover:border-brand/30 transition-colors">
+                            <p class="text-[9px] font-black text-gray-500 uppercase tracking-widest mb-3 flex items-center justify-between">
+                                Pendapatan Bulanan <i class="fas fa-wallet text-[#333] group-hover:text-brand transition-colors"></i>
+                            </p>
+                            <h3 id="pub-v-revMonthly" class="text-xl font-black text-white mb-2 font-mono tracking-tight number-transition">Memuat...</h3>
+                            <p id="pub-v-revMonChange" class="text-[10px] font-bold text-gray-500 font-mono">--</p>
+                        </div>
+                        <div class="glass-panel p-6 rounded-3xl group border-b-2 border-b-brand/30">
+                            <p class="text-[9px] font-black text-gray-500 uppercase tracking-widest mb-3 flex items-center justify-between">
+                                Total Aset (AUM) <i class="fas fa-building text-[#333] group-hover:text-brand transition-colors"></i>
+                            </p>
+                            <h3 id="pub-v-assets" class="text-xl font-black text-white mb-2 font-mono tracking-tight number-transition">Memuat...</h3>
+                            <p id="pub-v-assetsChange" class="text-[10px] font-bold text-gray-500 font-mono">--</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="login-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 md:p-6">
+        <div class="absolute inset-0 bg-black/80 backdrop-blur-xl" onclick="hideLogin()"></div>
+        <div class="w-full max-w-md rounded-[2.5rem] relative z-10 shadow-[0_0_80px_rgba(91,192,235,0.15)] overflow-hidden border border-white/10 bg-gradient-to-b from-[#1e1e1e] to-[#0a0a0a]">
+            <div class="h-2 w-full bg-gradient-to-r from-brand to-[#3b82f6]"></div>
+            
+            <div class="p-8 md:p-10 relative">
+                <div class="absolute top-10 left-1/2 -translate-x-1/2 w-40 h-40 bg-brand/20 rounded-full blur-[40px] pointer-events-none"></div>
+
+                <div class="text-center mb-10 relative z-10">
+                    <div class="w-24 h-24 mx-auto bg-[#111] rounded-2xl flex items-center justify-center border border-gray-600 mb-6 shadow-[0_0_30px_rgba(91,192,235,0.2)] overflow-hidden transition-transform duration-500 hover:scale-105 hover:border-brand/50">
+                        <img src="https://i.postimg.cc/G28q6pvH/logo-news-kyy.jpg" alt="KYY Logo" class="w-full h-full object-cover opacity-100">
+                    </div>
+                    
+                    <h3 class="text-3xl font-black tracking-[0.25em] text-white uppercase drop-shadow-lg">LOGIN</h3>
+                    <div class="inline-flex items-center space-x-2 mt-3 bg-brand/10 px-3 py-1 rounded-full border border-brand/30 shadow-sm">
+                        <i class="fas fa-lock text-brand text-[8px]"></i>
+                        <p class="text-[9px] text-brand font-bold tracking-[0.3em] uppercase">Secure Internal Gateway</p>
+                    </div>
+                </div>
+                
+                <div class="mb-8 relative z-10">
+                    <label class="text-[10px] text-gray-300 font-bold tracking-[0.2em] uppercase block mb-3 ml-2">Digital Passcode</label>
+                    <div class="relative">
+                        <input type="password" id="access-code" placeholder="•••••" class="w-full bg-[#111] border border-gray-500 focus:border-brand py-5 px-6 rounded-2xl text-center text-4xl text-white tracking-[0.5em] focus:ring-4 focus:ring-brand/30 focus:outline-none transition-all duration-300 uppercase shadow-xl font-mono placeholder-[#333]">
+                    </div>
+                </div>
+                
+                <button id="btn-login" onclick="attemptLogin()" class="w-full bg-gradient-to-r from-brand to-[#3b82f6] text-white py-5 rounded-2xl font-white text-sm tracking-[0.2em] uppercase transition-all duration-300 shadow-[0_0_20px_rgba(91,192,235,0.3)] hover:shadow-[0_0_40px_rgba(91,192,235,0.6)] transform hover:-translate-y-1 relative z-10 flex justify-center items-center">
+                    <i class="fas fa-fingerprint text-lg mr-3 opacity-80"></i> <span id="btn-login-text">VERIFY IDENTITY</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="app-view" class="hidden h-screen flex overflow-hidden bg-transparent">
+        
+        <aside class="w-72 surface-panel border-y-0 border-l-0 flex flex-col z-20 h-full hidden md:flex shrink-0">
+            <div class="h-20 border-b border-[#222] flex items-center px-8 bg-[#0a0a0a]">
+                <img src="https://i.postimg.cc/G28q6pvH/logo-news-kyy.jpg" alt="Logo" class="h-8 w-8 object-cover rounded-lg mr-3 border border-white/10 shadow-md">
+                <span class="text-lg font-black tracking-[0.2em] text-white">KYY<span class="text-brand">GRP</span></span>
+            </div>
+
+            <div class="p-8 border-b border-[#222] bg-[#050505]">
+                <div class="flex items-center space-x-4">
+                    <div class="h-12 w-12 rounded-full bg-gradient-to-br from-[#5bc0eb] to-[#3b82f6] text-white flex items-center justify-center font-black text-xl shrink-0 shadow-[0_0_15px_rgba(91,192,235,0.3)] border border-white/20" id="user-initial">U</div>
+                    <div class="overflow-hidden">
+                        <p id="user-name" class="text-sm font-bold text-white truncate">Nama Karyawan</p>
+                        <p class="text-[10px] text-brand font-bold tracking-widest uppercase mt-1"><span id="user-role" class="text-white">JABATAN</span> • ID: <span id="user-id">000</span></p>
+                        <p class="text-[10px] text-gray-500 font-medium tracking-wider mt-1"><i class="fas fa-calendar-alt mr-1"></i> <span id="user-dob">00-00-0000</span></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex-grow p-6 space-y-2 overflow-y-auto">
+                <p class="text-[10px] font-bold text-gray-600 uppercase tracking-widest px-2 mb-4 mt-2">Main Menu</p>
+                <button onclick="showAppSection('dashboard-content')" id="nav-dash" class="w-full flex items-center px-4 py-3 bg-brand/10 border border-brand/20 text-brand rounded-xl font-bold text-xs tracking-wide transition-colors">
+                    <i class="fas fa-chart-pie w-6"></i> Dashboard Overview
+                </button>
+                <button onclick="showAppSection('valuation-content')" id="nav-val" class="w-full flex items-center px-4 py-3 border border-transparent text-gray-500 hover:text-brand rounded-xl font-bold text-xs tracking-wide transition-colors">
+                    <i class="fas fa-globe w-6"></i> Market Valuation
+                </button>
+            </div>
+
+            <div class="p-6 border-t border-[#222] bg-[#0a0a0a]">
+                <button onclick="logout()" class="w-full flex items-center justify-center px-4 py-3 text-red-500 hover:bg-red-500/10 border border-transparent hover:border-red-500/20 rounded-xl font-bold text-xs tracking-wide transition-all">
+                    <i class="fas fa-power-off mr-2"></i> Secure Logout
+                </button>
+            </div>
+        </aside>
+
+        <main class="flex-grow h-full overflow-y-auto relative scroll-smooth bg-black/40 backdrop-blur-3xl">
+            
+            <div class="md:hidden h-16 border-b border-[#222] bg-[#0a0a0a] sticky top-0 z-30 flex justify-between items-center px-6">
+                <div class="flex items-center">
+                    <img src="https://i.postimg.cc/G28q6pvH/logo-news-kyy.jpg" class="h-6 rounded mr-2">
+                    <span class="text-xs font-black tracking-widest text-white">KYY GROUP</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button onclick="showAppSection('valuation-content')" class="text-brand text-xs font-bold bg-brand/10 p-2 rounded"><i class="fas fa-globe"></i></button>
+                    <button onclick="logout()" class="text-red-500 text-xs font-bold bg-red-500/10 p-2 rounded"><i class="fas fa-power-off"></i></button>
+                </div>
+            </div>
+
+            <div class="p-6 md:p-10 max-w-7xl mx-auto pb-24">
+                
+                <div id="dashboard-content" class="app-section block">
+                    <div class="mb-10">
+                        <h2 class="text-3xl md:text-4xl font-black text-white tracking-tight">Selamat Datang, <span id="welcome-name" class="gradient-text">Karyawan</span></h2>
+                        <div class="mt-4 flex flex-wrap items-center gap-3">
+                            <span id="welcome-role" class="bg-brand/20 text-brand border border-brand/30 px-3 py-1.5 rounded-lg text-xs font-black uppercase tracking-[0.2em] shadow-[0_0_10px_rgba(91,192,235,0.1)]">JABATAN</span>
+                            <span class="text-xs text-gray-400 font-bold uppercase tracking-widest"><i class="fas fa-id-badge mr-1 text-gray-500"></i> ID: <span id="welcome-id" class="text-white">0000</span></span>
+                            <span class="text-xs text-gray-400 font-bold uppercase tracking-widest"><i class="fas fa-calendar-alt mr-1 text-gray-500"></i> DOB: <span id="welcome-dob" class="text-white">00-00-0000</span></span>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel p-6 md:p-8 rounded-[2rem] mb-10 relative overflow-hidden border-t-2 border-t-brand shadow-[0_0_40px_rgba(91,192,235,0.06)] bg-[#050505] group">
+                        <div class="absolute top-0 right-0 w-64 h-64 bg-brand/5 rounded-full blur-[80px] pointer-events-none group-hover:bg-brand/10 transition-colors duration-500"></div>
+                        <div class="flex flex-col md:flex-row md:items-center justify-between relative z-10 gap-6">
+                            <div>
+                                <p class="text-[10px] font-black text-green-400 tracking-widest uppercase mb-2 flex items-center">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-green-400 pulse-live mr-2"></span> Market Live Sync
+                                </p>
+                                <h3 class="text-2xl font-black text-white uppercase tracking-tight">Holding Valuation</h3>
+                                <p class="text-[10px] text-gray-500 font-bold uppercase tracking-[0.2em] mt-1">Estimasi Global KYY Group</p>
+                            </div>
+                            <div class="text-left md:text-right">
+                                <h3 id="dash-v-valuation" class="text-4xl md:text-5xl font-black text-white mb-2 font-mono tracking-tighter number-transition">Memuat...</h3>
+                                <div class="inline-flex items-center px-4 py-1.5 bg-black/50 border border-white/10 rounded-lg">
+                                    <p id="dash-v-valChange" class="text-xs font-bold text-gray-500 font-mono tracking-wider">--</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-14">
+                        <div class="glass-panel p-8 rounded-3xl relative overflow-hidden group">
+                            <div class="absolute -right-6 -bottom-6 text-white/5 text-[8rem] transition-transform group-hover:scale-110"><i class="fas fa-building"></i></div>
+                            <div class="flex justify-between items-start mb-6">
+                                <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest">Total Asset Value</p>
+                                <div class="p-2 bg-white/5 rounded-lg border border-white/10"><i class="fas fa-gem text-white text-sm"></i></div>
+                            </div>
+                            <p id="val-total-asset" class="text-3xl font-black text-white">Rp 0</p>
+                        </div>
+                        <div class="glass-panel p-8 rounded-3xl border-t-4 border-t-brand relative overflow-hidden group">
+                            <div class="absolute inset-0 bg-gradient-to-br from-[#5bc0eb]/5 to-transparent pointer-events-none"></div>
+                            <div class="absolute -right-6 -bottom-6 text-brand/5 text-[8rem] transition-transform group-hover:scale-110"><i class="fas fa-chart-line"></i></div>
+                            <div class="flex justify-between items-start mb-6 relative z-10">
+                                <p class="text-[10px] font-black text-brand uppercase tracking-widest">Annual Revenue (Rent)</p>
+                                <div class="p-2 bg-brand/10 rounded-lg border border-brand/20"><i class="fas fa-arrow-trend-up text-brand text-sm"></i></div>
+                            </div>
+                            <p id="val-annual-income" class="text-3xl font-black text-white relative z-10">Rp 0</p>
+                        </div>
+                        <div class="glass-panel p-8 rounded-3xl relative overflow-hidden group">
+                            <div class="absolute -right-6 -bottom-6 text-green-500/5 text-[8rem] transition-transform group-hover:scale-110"><i class="fas fa-wallet"></i></div>
+                            <div class="flex justify-between items-start mb-6">
+                                <p class="text-[10px] font-black text-green-400 uppercase tracking-widest">Monthly Revenue Avg</p>
+                                <div class="p-2 bg-green-500/10 rounded-lg border border-green-500/20"><i class="fas fa-money-bill-wave text-green-400 text-sm"></i></div>
+                            </div>
+                            <p id="val-monthly-income" class="text-3xl font-black text-white">Rp 0</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 xl:grid-cols-3 gap-10">
+                        <div class="xl:col-span-1">
+                            <div class="flex items-center mb-6 border-b border-[#222] pb-3">
+                                <i class="fas fa-filter text-gray-500 mr-3"></i>
+                                <h4 class="text-xs font-black text-white tracking-widest uppercase">Status Portfolio</h4>
+                            </div>
+                            <div id="status-cards-container" class="flex flex-col space-y-4"></div>
+                        </div>
+                        
+                        <div class="xl:col-span-2">
+                            <div class="flex items-center mb-6 border-b border-[#222] pb-3">
+                                <i class="fas fa-layer-group text-gray-500 mr-3"></i>
+                                <h4 class="text-xs font-black text-white tracking-widest uppercase">Kategori Unit</h4>
+                            </div>
+                            <div id="category-cards-container" class="grid grid-cols-2 md:grid-cols-3 gap-5"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="valuation-content" class="app-section hidden">
+                    <div class="flex items-center justify-between mb-8 border-b border-[#222] pb-6">
+                        <div>
+                            <p class="text-[10px] font-black text-green-400 tracking-widest uppercase mb-2 flex items-center">
+                                <span class="w-1.5 h-1.5 rounded-full bg-green-400 pulse-live mr-2"></span> Real-Time Live Sync
+                            </p>
+                            <h2 class="text-3xl font-black text-white uppercase tracking-tight">Global Command Center</h2>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel p-10 md:p-14 rounded-[2rem] mb-8 relative overflow-hidden group border-t border-brand/50 shadow-[0_0_50px_rgba(91,192,235,0.05)] bg-gradient-to-b from-[#111] to-[#050505]">
+                        <div class="absolute top-0 right-0 w-64 h-64 bg-brand/5 rounded-full blur-[100px] pointer-events-none"></div>
+                        <div class="text-center relative z-10">
+                            <p class="text-xs md:text-sm font-bold text-gray-400 uppercase tracking-[0.3em] mb-6 flex items-center justify-center gap-3">
+                                <i class="fas fa-globe text-brand"></i> Valuasi Perusahaan Keseluruhan <span class="text-gray-600">•</span> IDR (Rp)
+                            </p>
+                            <h3 id="v-valuation" class="text-4xl md:text-7xl font-black text-white mb-6 font-mono tracking-tighter number-transition">Memuat data...</h3>
+                            <div class="inline-flex items-center justify-center px-4 py-2 bg-black/50 border border-white/5 rounded-full">
+                                <p id="v-valChange" class="text-sm md:text-base font-bold text-gray-500 font-mono tracking-wider">--</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="glass-panel p-8 rounded-3xl group">
+                            <p class="text-[10px] font-black text-gray-500 uppercase tracking-widest mb-4 flex items-center justify-between">
+                                Total Pendapatan Tahunan <i class="fas fa-chart-bar text-[#333] group-hover:text-brand transition-colors"></i>
+                            </p>
+                            <h3 id="v-revAnnual" class="text-2xl md:text-3xl font-black text-white mb-3 font-mono tracking-tight number-transition">Memuat...</h3>
+                            <p id="v-revAnnChange" class="text-xs font-bold text-gray-500 font-mono">--</p>
+                        </div>
+                        <div class="glass-panel p-8 rounded-3xl group">
+                            <p class="text-[10px] font-black text-gray-500 uppercase tracking-widest mb-4 flex items-center justify-between">
+                                Total Pendapatan Bulanan <i class="fas fa-wallet text-[#333] group-hover:text-brand transition-colors"></i>
+                            </p>
+                            <h3 id="v-revMonthly" class="text-2xl md:text-3xl font-black text-white mb-3 font-mono tracking-tight number-transition">Memuat...</h3>
+                            <p id="v-revMonChange" class="text-xs font-bold text-gray-500 font-mono">--</p>
+                        </div>
+                        <div class="glass-panel p-8 rounded-3xl group border-b-2 border-b-brand/30">
+                            <p class="text-[10px] font-black text-gray-500 uppercase tracking-widest mb-4 flex items-center justify-between">
+                                Total Aset (AUM) <i class="fas fa-building text-[#333] group-hover:text-brand transition-colors"></i>
+                            </p>
+                            <h3 id="v-assets" class="text-2xl md:text-3xl font-black text-white mb-3 font-mono tracking-tight number-transition">Memuat...</h3>
+                            <p id="v-assetsChange" class="text-xs font-bold text-gray-500 font-mono">--</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="list-content" class="app-section hidden">
+                    <div class="flex items-center justify-between mb-8 border-b border-[#222] pb-6">
+                        <div>
+                            <p id="list-subtitle" class="text-[10px] font-black text-brand tracking-widest uppercase mb-2 flex items-center"><i class="fas fa-database mr-2"></i> Database Filtered</p>
+                            <h2 id="list-title" class="text-3xl font-black text-white uppercase tracking-tight">Judul</h2>
+                        </div>
+                        <button onclick="showAppSection('dashboard-content')" class="px-5 py-2.5 surface-panel border border-[#333] text-xs font-bold rounded-xl hover:bg-[#222] transition-colors flex items-center">
+                            <i class="fas fa-arrow-left mr-2"></i> Back to Dashboard
+                        </button>
+                    </div>
+
+                    <div class="glass-panel rounded-[2rem] overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left whitespace-nowrap">
+                                <thead class="bg-[#050505] border-b border-[#222]">
+                                    <tr>
+                                        <th class="px-6 py-5 text-[10px] font-black text-gray-500 tracking-[0.2em] uppercase">ID Unit</th>
+                                        <th class="px-6 py-5 text-[10px] font-black text-gray-500 tracking-[0.2em] uppercase">Nama Properti</th>
+                                        <th class="px-6 py-5 text-[10px] font-black text-gray-500 tracking-[0.2em] uppercase">Kategori</th>
+                                        <th class="px-6 py-5 text-[10px] font-black text-gray-500 tracking-[0.2em] uppercase">Lokasi</th>
+                                        <th class="px-6 py-5 text-[10px] font-black text-gray-500 tracking-[0.2em] uppercase text-right">Nilai Pasar</th>
+                                        <th class="px-6 py-5 text-[10px] font-black text-gray-500 tracking-[0.2em] uppercase text-center">Status</th>
+                                        <th class="px-6 py-5 text-[10px] font-black text-gray-500 tracking-[0.2em] uppercase text-center">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="list-table-body" class="divide-y divide-[#111]"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="history-content" class="app-section hidden">
+                    <div class="flex items-center justify-between mb-8 border-b border-[#222] pb-6">
+                        <div>
+                            <p class="text-[10px] font-black text-brand tracking-[0.2em] uppercase mb-2 flex items-center"><i class="fas fa-history mr-2"></i> Tenant History Log</p>
+                            <h2 id="history-asset-name" class="text-3xl font-black text-white uppercase tracking-tight">Nama Aset</h2>
+                        </div>
+                        <button onclick="showAppSection('list-content')" class="px-5 py-2.5 surface-panel border border-[#333] text-xs font-bold rounded-xl hover:bg-[#222] transition-colors flex items-center">
+                            <i class="fas fa-arrow-left mr-2"></i> Back to List
+                        </button>
+                    </div>
+                    <div id="history-cards-container" class="grid grid-cols-1 gap-8"></div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <div id="modal-a1" class="fixed inset-0 z-[100] hidden flex items-center justify-center p-4 md:p-8">
+        <div class="absolute inset-0 bg-black/90 backdrop-blur-sm" onclick="closeModal()"></div>
+        <div class="glass-panel w-full max-w-5xl rounded-[2.5rem] relative z-10 overflow-hidden flex flex-col max-h-full shadow-2xl border border-[#222]">
+            <div class="bg-[#050505]/90 backdrop-blur-md px-8 py-5 flex justify-between items-center border-b border-[#222] shrink-0 sticky top-0 z-20">
+                <div class="flex items-center space-x-4">
+                    <div class="w-8 h-8 rounded-lg bg-brand/10 border border-brand/20 flex items-center justify-center">
+                        <i class="fas fa-file-contract text-brand text-sm"></i>
+                    </div>
+                    <div>
+                        <p class="font-black text-white text-sm tracking-widest uppercase">Dokumen Internal KYY</p>
+                        <p class="text-[9px] text-gray-500 font-bold tracking-[0.2em] uppercase mt-0.5">Klasifikasi: A1 Secret</p>
+                    </div>
+                </div>
+                <button onclick="closeModal()" class="w-10 h-10 rounded-full bg-[#111] hover:bg-[#222] border border-[#333] text-gray-400 hover:text-white transition-colors flex items-center justify-center">
+                    <i class="fas fa-times text-lg"></i>
+                </button>
+            </div>
+            <div id="modal-content" class="p-6 md:p-10 overflow-y-auto custom-scrollbar bg-[#0a0a0a]"></div>
+        </div>
+    </div>
+
+    <div id="modal-history-images" class="fixed inset-0 z-[110] hidden flex items-center justify-center p-4 md:p-8">
+        <div class="absolute inset-0 bg-black/95 backdrop-blur-md" onclick="closeHistoryImagesModal()"></div>
+        <div class="glass-panel w-full max-w-4xl rounded-[2.5rem] relative z-10 overflow-hidden flex flex-col shadow-2xl border border-[#222] max-h-[90vh]">
+            <div class="bg-[#050505]/90 backdrop-blur-md px-8 py-5 flex justify-between items-center border-b border-[#222] sticky top-0 z-20">
+                <div class="flex items-center space-x-4">
+                    <div class="w-8 h-8 rounded-lg bg-brand/10 border border-brand/20 flex items-center justify-center">
+                        <i class="fas fa-images text-brand text-sm"></i>
+                    </div>
+                    <div>
+                        <p class="font-black text-white text-sm tracking-widest uppercase">Dokumen Tenant</p>
+                        <p id="hi-tenant-name" class="text-[10px] text-brand font-bold tracking-[0.2em] uppercase mt-0.5">Nama Tenant</p>
+                    </div>
+                </div>
+                <button onclick="closeHistoryImagesModal()" class="w-10 h-10 rounded-full bg-[#111] hover:bg-[#222] border border-[#333] text-gray-400 hover:text-white transition-colors flex items-center justify-center">
+                    <i class="fas fa-times text-lg"></i>
+                </button>
+            </div>
+            <div id="history-images-content" class="p-8 overflow-y-auto custom-scrollbar flex-grow grid grid-cols-1 md:grid-cols-2 gap-8 bg-[#0a0a0a]"></div>
+        </div>
+    </div>
+
+    <script>
+        const URL_API = 'https://script.google.com/macros/s/AKfycbxQgu5DqOZf8QOYD9T3krKq71GW70JVuSiHYM8uQegOw_VNEvvMyoc5YgWwtL4_EJgMCg/exec';
+
+        let DATABASE = { karyawan: {}, aset: [], valuasi: {} };
+        let isDataLoaded = false;
+
+        function formatDOB(dateStr) {
+            if(!dateStr) return "-";
+            if (String(dateStr).includes("T") && String(dateStr).includes("Z")) {
+                const d = new Date(dateStr);
+                const day = String(d.getDate()).padStart(2, '0');
+                const month = String(d.getMonth() + 1).padStart(2, '0');
+                const year = d.getFullYear();
+                return `${day}-${month}-${year}`;
+            }
+            return dateStr; 
+        }
+
+        window.onload = async () => { 
+            try {
+                const response = await fetch(URL_API);
+                if (!response.ok) throw new Error("Network response was not ok");
+                
+                const data = await response.json();
+                
+                if(data.karyawan && data.aset) {
+                    DATABASE.karyawan = data.karyawan;
+                    DATABASE.valuasi = data.valuasi || {};
+                    DATABASE.aset = data.aset; 
+
+                    isDataLoaded = true;
+
+                    document.getElementById('live-status-text').innerText = "Holding & Asset Management";
+                    document.getElementById('live-indicator').classList.add('pulse-live');
+
+                    calculateTotals(); 
+                    applyLiveValuationData(); 
+                } else {
+                    throw new Error("Format JSON tidak valid");
+                }
+            } catch (e) {
+                console.error("Gagal memuat DB Utama:", e);
+                document.getElementById('live-status-text').innerText = "Koneksi Gagal. Cek API.";
+                document.getElementById('live-status-text').classList.add('text-red-500');
+            }
+        };
+
+        function cleanValNumber(val) {
+            if (!val) return 0;
+            const cleanedText = String(val).replace(/[^0-9]/g, ''); 
+            const result = Number(cleanedText);
+            return isNaN(result) ? 0 : result;
+        }
+
+        function formatRp(num) {
+            return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(num);
+        }
+
+        function applyLiveValuationData() {
+            const val = DATABASE.valuasi || {};
+
+            const baseValuation = cleanValNumber(val.valuation) || 0;
+            const baseRevAnnual = cleanValNumber(val.revAnnual) || 0;
+            const baseRevMonthly = cleanValNumber(val.revMonthly) || 0;
+            const baseAssets = cleanValNumber(val.assets) || 0;
+
+            const baseValPct = parseFloat(val.valPercent) || 0;
+            const baseRevAnnPct = parseFloat(val.revAnnPercent) || 0;
+            const baseRevMonPct = parseFloat(val.revMonPercent) || 0;
+            const baseAssetsPct = parseFloat(val.assetsPercent) || 0;
+
+            const setUI = (valIds, changeIds, amount, percent, isInitial = false) => {
+                valIds.forEach(id => {
+                    const el = document.getElementById(id);
+                    if(el) {
+                        el.innerText = formatRp(amount);
+                        if(!isInitial) {
+                            el.classList.remove('flash-up', 'flash-down');
+                            void el.offsetWidth;
+                            el.classList.add(percent >= 0 ? 'flash-up' : 'flash-down');
+                            setTimeout(() => { if(el) el.classList.remove('flash-up', 'flash-down'); }, 400);
+                        }
+                    }
+                });
+                changeIds.forEach(id => {
+                    const cel = document.getElementById(id);
+                    if(cel) {
+                        const isDown = percent < 0;
+                        cel.innerText = isDown ? `▼ ${Math.abs(percent).toFixed(3)}%` : `▲ +${percent.toFixed(3)}%`;
+                        cel.className = isDown ? 'text-[10px] md:text-xs font-bold text-[#f87171] font-mono tracking-wider' : 'text-[10px] md:text-xs font-bold text-[#4ade80] font-mono tracking-wider';
+                    }
+                });
+            };
+
+            setUI(['pub-v-valuation', 'v-valuation', 'dash-v-valuation'], ['pub-v-valChange', 'v-valChange', 'dash-v-valChange'], baseValuation, baseValPct, true);
+            setUI(['pub-v-revAnnual', 'v-revAnnual'], ['pub-v-revAnnChange', 'v-revAnnChange'], baseRevAnnual, baseRevAnnPct, true);
+            setUI(['pub-v-revMonthly', 'v-revMonthly'], ['pub-v-revMonChange', 'v-revMonChange'], baseRevMonthly, baseRevMonPct, true);
+            setUI(['pub-v-assets', 'v-assets'], ['pub-v-assetsChange', 'v-assetsChange'], baseAssets, baseAssetsPct, true);
+
+            setInterval(() => {
+                const volatility = 0.0008; 
+                const getChange = (base) => base * (Math.random() * volatility * 2 - volatility);
+                
+                const cVal = getChange(baseValuation);
+                const cRevA = getChange(baseRevAnnual);
+                const cRevM = getChange(baseRevMonthly);
+                const cAss = getChange(baseAssets);
+
+                setUI(['pub-v-valuation', 'v-valuation', 'dash-v-valuation'], ['pub-v-valChange', 'v-valChange', 'dash-v-valChange'], baseValuation + cVal, baseValPct + ((cVal/baseValuation)*100 || 0));
+                setUI(['pub-v-revAnnual', 'v-revAnnual'], ['pub-v-revAnnChange', 'v-revAnnChange'], baseRevAnnual + cRevA, baseRevAnnPct + ((cRevA/baseRevAnnual)*100 || 0));
+                setUI(['pub-v-revMonthly', 'v-revMonthly'], ['pub-v-revMonChange', 'v-revMonChange'], baseRevMonthly + cRevM, baseRevMonPct + ((cRevM/baseRevMonthly)*100 || 0));
+                setUI(['pub-v-assets', 'v-assets'], ['pub-v-assetsChange', 'v-assetsChange'], baseAssets + cAss, baseAssetsPct + ((cAss/baseAssets)*100 || 0));
+            }, 2500);
+        }
+
+        function cekJatuhTempo(akhirKontrak) {
+            if (!akhirKontrak || akhirKontrak === "-" || akhirKontrak === "N/A" || akhirKontrak === "undefined") return false;
+            if (String(akhirKontrak).includes("2026") || String(akhirKontrak).includes("2027")) return true;
+            return false;
+        }
+
+        function calculateTotals() {
+            let tAsset = 0, tSewa = 0;
+            DATABASE.aset.forEach(a => {
+                tAsset += parseInt(String(a.pasar).replace(/\./g, '')) || 0;
+                if(a.filterStatus === "Ada Penyewa") {
+                    tSewa += parseInt(String(a.sewa).replace(/\./g, '')) || 0;
+                }
+            });
+            document.getElementById('val-total-asset').innerText = formatRp(tAsset);
+            document.getElementById('val-annual-income').innerText = formatRp(tSewa);
+            document.getElementById('val-monthly-income').innerText = formatRp(tSewa / 12);
+        }
+
+        function renderFilters() {
+            const statusTypes = ["Ada Penyewa", "Kosong", "Pending", "Sengketa"];
+            const sColors = { "Ada Penyewa": "text-green-400 border-green-500", "Kosong": "text-gray-400 border-gray-500", "Pending": "text-yellow-400 border-yellow-500", "Sengketa": "text-red-400 border-red-500" };
+            
+            document.getElementById('status-cards-container').innerHTML = statusTypes.map(st => {
+                const count = DATABASE.aset.filter(a => a.filterStatus === st).length;
+                return `
+                    <div onclick="openList('status', '${st}')" class="surface-panel p-4 rounded-xl cursor-pointer glass-panel-hover border-l-4 ${sColors[st]} flex justify-between items-center group">
+                        <span class="text-xs font-bold text-white uppercase tracking-wider">${st}</span>
+                        <span class="bg-[#111] text-white px-3 py-1 rounded text-sm font-black border border-[#333] group-hover:border-brand">${count}</span>
+                    </div>`;
+            }).join('');
+
+            const cats = [...new Set(DATABASE.aset.map(a => a.kategori))].filter(Boolean);
+            document.getElementById('category-cards-container').innerHTML = cats.map(cat => {
+                const count = DATABASE.aset.filter(a => a.kategori === cat).length;
+                return `
+                    <div onclick="openList('kategori', '${cat}')" class="glass-panel p-6 rounded-2xl cursor-pointer glass-panel-hover text-center group flex flex-col justify-center items-center">
+                        <i class="fas fa-layer-group text-[#333] text-2xl mb-3 group-hover:text-brand transition-colors"></i>
+                        <h3 class="text-sm font-bold text-white mb-1 uppercase tracking-wider">${cat}</h3>
+                        <p class="text-[10px] text-gray-500 font-bold uppercase tracking-widest">${count} Unit</p>
+                    </div>`;
+            }).join('');
+        }
+
+        function openList(type, val) {
+            showAppSection('list-content');
+            document.getElementById('list-title').innerText = val;
+            
+            const filtered = type === 'status' ? DATABASE.aset.filter(a => a.filterStatus === val) : DATABASE.aset.filter(a => a.kategori === val);
+            
+            document.getElementById('list-table-body').innerHTML = filtered.map((a) => {
+                const isWarning = cekJatuhTempo(a.akhir);
+                const warningTag = isWarning ? `<span class="ml-2 bg-yellow-500/20 text-yellow-400 px-2 py-0.5 rounded text-[9px] font-black uppercase inline-flex items-center"><i class="fas fa-exclamation-triangle mr-1"></i> Segera Habis</span>` : '';
+                
+                let sClass = 'status-kosong';
+                if(a.filterStatus === 'Ada Penyewa') sClass = 'status-ada';
+                if(a.filterStatus === 'Pending') sClass = 'status-pending';
+                if(a.filterStatus === 'Sengketa') sClass = 'status-sengketa';
+
+                return `
+                <tr class="table-row-hover cursor-pointer" onclick="openModal('${a.id}')">
+                    <td class="px-6 py-5 text-xs font-bold text-gray-500">#KYY-${String(a.id).padStart(3, '0')}</td>
+                    <td class="px-6 py-5 font-bold text-white text-sm">${a.nama} ${warningTag}</td>
+                    <td class="px-6 py-5"><span class="bg-[#111] text-brand px-3 py-1.5 rounded-md text-[9px] font-black uppercase border border-[#333] shadow-sm">${a.kategori}</span></td>
+                    <td class="px-6 py-5 text-xs text-gray-400 truncate max-w-[150px] italic">${a.alamat}</td>
+                    <td class="px-6 py-5 text-right font-black text-white text-sm">${formatRp(String(a.pasar).replace(/\./g, ''))}</td>
+                    <td class="px-6 py-5 text-center">
+                        <span class="status-badge ${sClass}">${a.filterStatus}</span>
+                    </td>
+                    <td class="px-6 py-5 text-center text-[#555]"><i class="fas fa-chevron-right"></i></td>
+                </tr>
+            `}).join('');
+            window.scrollTo(0,0);
+        }
+
+        function openModal(id) {
+            const a = DATABASE.aset.find(i => String(i.id) === String(id));
+            if(!a) return;
+
+            const mapsLink = `https://maps.google.com/?q=$${encodeURIComponent(a.alamat)}`;
+            
+            const hasDrive = a.fotoLink && a.fotoLink !== "-" && a.fotoLink !== "LINK_DRIVE_DISINI";
+            const driveHref = hasDrive ? a.fotoLink : "javascript:alert('Link Google Drive belum ditambahkan ke database untuk aset ini!');";
+            const driveTarget = hasDrive ? "_blank" : "";
+            const driveClass = hasDrive ? "hover:bg-brand hover:text-black text-brand bg-brand/5 shadow-[0_0_15px_rgba(91,192,235,0.1)] border-brand/50" : "opacity-50 cursor-not-allowed border-[#333] text-gray-500 bg-[#111]";
+
+            const hasGambar = a.gambarLink && a.gambarLink !== "-" && a.gambarLink !== "LINK_GAMBAR_DISINI";
+            const imageDisplayHTML = hasGambar 
+                ? `<img src="${a.gambarLink}" alt="${a.nama}" class="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-all duration-500 group-hover:scale-105">` 
+                : `<i class="fas fa-image text-5xl mb-2 text-[#333] group-hover:scale-110 transition-transform"></i>
+                   <span class="text-[10px] font-black uppercase tracking-widest mt-3 text-center px-4 text-[#555]">Gambar Belum Tersedia<br>(Isi link di database)</span>`;
+
+            const isWarning = cekJatuhTempo(a.akhir);
+            const warningBanner = isWarning ? `
+                <div class="col-span-2 bg-yellow-500/10 border border-yellow-500/30 rounded-2xl p-5 mb-2 flex items-center shadow-[0_0_15px_rgba(234,179,8,0.05)]">
+                    <i class="fas fa-exclamation-triangle text-yellow-400 text-3xl mr-5 pulse-live"></i>
+                    <div>
+                        <p class="text-yellow-400 font-black text-sm tracking-wide">WARNING: KONTRAK SEGERA HABIS</p>
+                        <p class="text-xs text-yellow-400/80 mt-1 font-medium">Masa sewa properti ini akan berakhir pada <strong>${a.akhir}</strong>. Harap segera instruksikan tim untuk follow-up.</p>
+                    </div>
+                </div>
+            ` : '';
+
+            document.getElementById('modal-content').innerHTML = `
+                <div class="grid lg:grid-cols-5 gap-10">
+                    <div class="lg:col-span-2 space-y-5">
+                        <div class="glass-panel h-72 rounded-3xl flex flex-col items-center justify-center relative overflow-hidden group shadow-2xl">
+                            ${imageDisplayHTML}
+                            <div class="absolute inset-0 border border-white/10 rounded-3xl pointer-events-none"></div>
+                        </div>
+
+                        <a href="${mapsLink}" target="_blank" class="glass-panel py-4 rounded-xl flex items-center justify-center hover:bg-[#111] transition-colors group decoration-none">
+                            <i class="fas fa-map-marker-alt text-red-500 mr-3 text-xl group-hover:scale-110 transition-transform"></i>
+                            <span class="text-xs font-bold text-white uppercase tracking-widest">Buka Google Maps</span>
+                        </a>
+                        
+                        <button onclick="openHistoryPage('${a.id}')" class="w-full glass-panel py-5 rounded-xl font-black text-xs uppercase tracking-[0.2em] hover:bg-white hover:text-black transition-colors flex justify-center items-center shadow-lg border-white/10">
+                            <i class="fas fa-history mr-3 text-lg"></i> Tenant History Log
+                        </button>
+                        
+                        <a href="${driveHref}" target="${driveTarget}" class="w-full glass-panel py-5 rounded-xl font-black text-xs uppercase tracking-[0.2em] flex justify-center items-center transition-all border ${driveClass} decoration-none">
+                            <i class="fab fa-google-drive mr-3 text-xl"></i> Folder Dokumen (Drive)
+                        </a>
+                    </div>
+
+                    <div class="lg:col-span-3">
+                        <div class="grid grid-cols-2 gap-5">
+                            ${warningBanner}
+                            
+                            <div class="glass-panel p-6 rounded-2xl col-span-2 flex justify-between items-center border-l-4 border-l-brand">
+                                <div>
+                                    <p class="text-[10px] text-gray-500 font-bold uppercase tracking-widest mb-1">Asset Identity</p>
+                                    <p class="text-2xl font-black text-white tracking-tight">${a.nama}</p>
+                                </div>
+                                <span class="bg-[#111] text-white px-4 py-1.5 rounded-lg text-xs font-black uppercase border border-[#333] shadow-inner">${a.status}</span>
+                            </div>
+                            
+                            <div class="glass-panel p-6 rounded-2xl col-span-2">
+                                <p class="text-[10px] text-gray-500 font-bold uppercase tracking-widest mb-2">Location Address</p>
+                                <p class="text-sm font-medium text-gray-300 leading-relaxed"><i class="fas fa-map-pin mr-2 text-[#555]"></i> ${a.alamat}</p>
+                            </div>
+
+                            <div class="glass-panel p-6 rounded-2xl">
+                                <p class="text-[10px] text-gray-500 font-bold uppercase tracking-widest mb-1">Physical Size</p>
+                                <p class="text-sm font-bold text-white">${a.ukuran}</p>
+                            </div>
+                            <div class="glass-panel p-6 rounded-2xl ${isWarning ? 'border-yellow-500/50 bg-yellow-500/5 shadow-[0_0_15px_rgba(234,179,8,0.1)]' : ''}">
+                                <p class="text-[10px] text-gray-500 font-bold uppercase tracking-widest mb-1">Contract End Date</p>
+                                <p class="text-sm font-bold ${isWarning ? 'text-yellow-400' : 'text-red-400'}">${a.akhir}</p>
+                            </div>
+
+                            <div class="glass-panel p-6 rounded-2xl">
+                                <p class="text-[10px] text-gray-500 font-bold uppercase tracking-widest mb-1">Internal Notes</p>
+                                <p class="text-xs font-medium text-gray-400 leading-relaxed">${a.ket}</p>
+                            </div>
+                            <div class="glass-panel p-6 rounded-2xl">
+                                <p class="text-[10px] text-gray-500 font-bold uppercase tracking-widest mb-1">Extra Info</p>
+                                <p class="text-xs font-medium text-gray-400 leading-relaxed">${a.info}</p>
+                            </div>
+
+                            <div class="glass-panel p-6 rounded-2xl bg-[#080808]">
+                                <p class="text-[10px] text-gray-500 font-bold uppercase tracking-widest mb-1">Market Value</p>
+                                <p class="text-xl font-black text-white">${formatRp(String(a.pasar).replace(/\./g, ''))}</p>
+                            </div>
+                            <div class="glass-panel p-6 rounded-2xl bg-[#080808]">
+                                <p class="text-[10px] text-gray-500 font-bold uppercase tracking-widest mb-1">Rent Income / Year</p>
+                                <p class="text-xl font-black text-green-400">${formatRp(String(a.sewa).replace(/\./g, ''))}</p>
+                            </div>
+
+                            <div class="glass-panel p-8 rounded-3xl col-span-2 border border-brand/30 bg-brand/5 text-center mt-2 shadow-[inset_0_0_20px_rgba(91,192,235,0.05)]">
+                                <p class="text-[10px] text-brand font-black uppercase tracking-[0.4em] mb-2"><i class="fas fa-gem mr-1"></i> KYY Real Valuation</p>
+                                <p class="text-4xl font-black gradient-text tracking-tighter">${formatRp(String(a.real).replace(/\./g, ''))}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('modal-a1').classList.remove('hidden');
+        }
+
+        function openHistoryPage(id) {
+            closeModal();
+            showAppSection('history-content');
+            const a = DATABASE.aset.find(i => String(i.id) === String(id));
+            if(!a) return;
+            document.getElementById('history-asset-name').innerText = a.nama;
+
+            const cont = document.getElementById('history-cards-container');
+            if (a.history && a.history.length > 0) {
+                cont.innerHTML = a.history.map((h, index) => `
+                    <div class="glass-panel p-8 rounded-3xl border-l-4 border-l-brand relative overflow-hidden flex flex-col hover:shadow-2xl transition-shadow">
+                        <div class="absolute right-0 top-0 opacity-[0.03] text-9xl -mr-6 -mt-6 pointer-events-none"><i class="fas fa-file-contract"></i></div>
+                        
+                        <div class="flex flex-col md:flex-row md:justify-between md:items-center mb-8 border-b border-[#222] pb-6 relative z-10">
+                            <div>
+                                <p class="text-[10px] text-gray-500 font-bold uppercase tracking-widest mb-1">Tenant Name</p>
+                                <h4 class="text-3xl font-black text-white tracking-tight">${h.tenant}</h4>
+                            </div>
+                            <div class="mt-4 md:mt-0 text-left md:text-right">
+                                <p class="text-[10px] text-gray-500 font-bold uppercase tracking-widest mb-1">Deal Price</p>
+                                <p class="text-2xl font-black text-green-400">Rp ${h.hargaDeal || "-"}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8 flex-grow relative z-10">
+                            <div class="bg-[#050505] p-5 rounded-2xl border border-[#222] shadow-inner">
+                                <p class="text-[10px] text-gray-500 font-bold uppercase tracking-widest mb-2"><i class="fas fa-calendar-alt mr-1 text-[#555]"></i> Period</p>
+                                <p class="text-base font-bold text-white">${h.period}</p>
+                            </div>
+                            <div class="bg-[#050505] p-5 rounded-2xl border border-[#222] shadow-inner">
+                                <p class="text-[10px] text-gray-500 font-bold uppercase tracking-widest mb-2"><i class="fas fa-info-circle mr-1 text-[#555]"></i> Status</p>
+                                <p class="text-base font-bold text-white">${h.status}</p>
+                            </div>
+                            <div class="md:col-span-2 bg-[#050505] p-5 rounded-2xl border border-[#222] shadow-inner">
+                                <p class="text-[10px] text-gray-500 font-bold uppercase tracking-widest mb-2"><i class="fas fa-clipboard-list mr-1 text-[#555]"></i> Internal Notes</p>
+                                <p class="text-sm font-medium text-gray-300 leading-relaxed">${h.notes}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-[#111] p-6 rounded-2xl border border-[#333] mb-6 relative z-10">
+                            <p class="text-[10px] text-brand font-bold uppercase tracking-widest mb-3"><i class="fas fa-quote-left mr-2"></i> Impression</p>
+                            <p class="text-sm text-gray-300 italic font-medium leading-relaxed">"${h.impression}"</p>
+                        </div>
+                        
+                        <button onclick="openHistoryImagesModal('${a.id}', ${index})" class="w-full bg-brand/10 border border-brand/30 py-4 rounded-xl font-black text-[10px] uppercase tracking-[0.2em] text-brand hover:bg-brand hover:text-black transition-all flex justify-center items-center mt-auto relative z-10 shadow-lg">
+                            <i class="fas fa-images mr-3 text-lg"></i> Buka Dokumen / Foto Bukti
+                        </button>
+                    </div>
+                `).join('');
+            } else {
+                cont.innerHTML = `
+                    <div class="glass-panel p-24 rounded-3xl text-center border-dashed border-2 border-[#333]">
+                        <div class="w-24 h-24 mx-auto bg-[#111] rounded-full flex items-center justify-center mb-6 shadow-inner border border-[#222]">
+                            <i class="fas fa-folder-open text-4xl text-[#444]"></i>
+                        </div>
+                        <h4 class="text-xl font-bold text-white mb-2">No Record Found</h4>
+                        <p class="text-sm text-gray-500 font-medium">Belum ada data riwayat penyewa yang dimasukkan untuk aset ini.</p>
+                    </div>
+                `;
+            }
+            window.scrollTo(0,0);
+        }
+
+        function openHistoryImagesModal(assetId, historyIndex) {
+            const a = DATABASE.aset.find(i => String(i.id) === String(assetId));
+            if(!a) return;
+            const h = a.history[historyIndex];
+            
+            document.getElementById('hi-tenant-name').innerText = h.tenant;
+            
+            const cont = document.getElementById('history-images-content');
+            if (h.dokumen && h.dokumen.length > 0) {
+                cont.innerHTML = h.dokumen.map(doc => `
+                    <div class="surface-panel rounded-3xl overflow-hidden group shadow-2xl border border-[#222]">
+                        <div class="h-72 overflow-hidden relative bg-[#050505] flex items-center justify-center">
+                            ${doc.url !== "-" && doc.url !== "" && !doc.url.includes("LINK_GAMBAR") 
+                                ? `<img src="${doc.url}" alt="${doc.caption}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">` 
+                                : `<i class="fas fa-image text-6xl text-[#222]"></i>`}
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                        </div>
+                        <div class="p-5 bg-[#0a0a0a] border-t border-[#222] relative z-10">
+                            <p class="text-xs font-black text-white text-center tracking-widest uppercase">"${doc.caption}"</p>
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                cont.innerHTML = `
+                    <div class="col-span-full glass-panel p-16 rounded-3xl text-center border-dashed border-2 border-[#333]">
+                        <i class="fas fa-image text-6xl text-[#333] mb-6"></i>
+                        <p class="text-sm font-bold text-gray-500 uppercase tracking-widest">Tidak ada dokumen/foto untuk tenant ini.</p>
+                    </div>
+                `;
+            }
+            document.getElementById('modal-history-images').classList.remove('hidden');
+        }
+
+        function closeHistoryImagesModal() { document.getElementById('modal-history-images').classList.add('hidden'); }
+        
+        function showAppSection(id) {
+            document.querySelectorAll('.app-section').forEach(el => el.classList.add('hidden'));
+            document.getElementById(id).classList.remove('hidden');
+
+            const styleInactive = "w-full flex items-center px-4 py-3 border border-transparent text-gray-500 hover:text-brand rounded-xl font-bold text-xs tracking-wide transition-colors mt-2";
+            const styleActive = "w-full flex items-center px-4 py-3 bg-brand/10 border border-brand/20 text-brand rounded-xl font-bold text-xs tracking-wide transition-colors mt-2";
+
+            if (document.getElementById('nav-dash')) document.getElementById('nav-dash').className = styleInactive;
+            if (document.getElementById('nav-val')) document.getElementById('nav-val').className = styleInactive;
+
+            if(id === 'dashboard-content' && document.getElementById('nav-dash')) {
+                document.getElementById('nav-dash').className = styleActive;
+            } else if(id === 'valuation-content' && document.getElementById('nav-val')) {
+                document.getElementById('nav-val').className = styleActive;
+            }
+
+            window.scrollTo(0,0);
+        }
+        
+        function showLogin() { document.getElementById('login-modal').classList.remove('hidden'); }
+        
+        function hideLogin() { 
+            document.getElementById('login-modal').classList.add('hidden'); 
+            document.getElementById('access-code').value = ''; 
+            
+            // Kembalikan teks tombol ke semula
+            const btn = document.getElementById('btn-login');
+            btn.innerHTML = '<i class="fas fa-fingerprint text-lg mr-3 opacity-80"></i> <span id="btn-login-text">VERIFY IDENTITY</span>';
+            btn.disabled = false;
+        }
+        
+        function closeModal() { document.getElementById('modal-a1').classList.add('hidden'); }
+
+        function attemptLogin() {
+            if (!isDataLoaded) {
+                alert("Sistem Gateway KYY sedang menyinkronkan data, mohon tunggu 1 detik lagi...");
+                return;
+            }
+
+            const passcode = document.getElementById('access-code').value;
+            if (!passcode) { alert("Digital Passcode wajib diisi!"); return; }
+
+            const btn = document.getElementById('btn-login');
+            
+            // UI Effect Loading
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-circle-notch fa-spin text-lg mr-3"></i> VERIFYING...';
+            btn.classList.replace('from-brand', 'from-gray-600');
+            btn.classList.replace('to-[#3b82f6]', 'to-gray-500');
+
+            // Simulasi proses delay agar terasa secure & premium (800ms)
+            setTimeout(() => {
+                const u = DATABASE.karyawan[passcode];
+                if(u) {
+                    document.getElementById('welcome-name').innerText = u.name;
+                    document.getElementById('welcome-role').innerText = u.role;
+                    document.getElementById('welcome-id').innerText = u.id;
+                    document.getElementById('welcome-dob').innerText = formatDOB(u.dob);
+
+                    document.getElementById('user-name').innerText = u.name;
+                    document.getElementById('user-role').innerText = u.role;
+                    document.getElementById('user-id').innerText = u.id;
+                    document.getElementById('user-dob').innerText = formatDOB(u.dob);
+                    document.getElementById('user-initial').innerText = u.name.charAt(0);
+                    
+                    hideLogin();
+                    document.getElementById('public-view').classList.add('hidden');
+                    document.getElementById('app-view').classList.remove('hidden');
+                    
+                    showAppSection('dashboard-content');
+                    renderFilters();
+                } else { 
+                    alert("Akses Ditolak. Passcode tidak ditemukan dalam database."); 
+                    document.getElementById('access-code').value = '';
+                }
+
+                // Reset Button
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-fingerprint text-lg mr-3 opacity-80"></i> <span id="btn-login-text">VERIFY IDENTITY</span>';
+                btn.classList.replace('from-gray-600', 'from-brand');
+                btn.classList.replace('to-gray-500', 'to-[#3b82f6]');
+                
+            }, 800);
+        }
+
+        function logout() {
+            document.getElementById('app-view').classList.add('hidden');
+            document.getElementById('public-view').classList.remove('hidden');
+            window.scrollTo(0,0);
+        }
+    </script>
+</body>
+</html>
